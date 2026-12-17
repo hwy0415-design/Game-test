@@ -1,0 +1,1737 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="theme-color" content="#11152d">
+<title>CHRONOARIA - The Melody of Light</title>
+
+<style>
+/* =========================================
+   1. 기본 디자인
+========================================= */
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    padding: 12px;
+    background: #11152d;
+    color: #f5f3ff;
+    font-family: "Malgun Gothic", sans-serif;
+}
+
+#app {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   2. 상단 로고
+========================================= */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 3px;
+}
+
+.logo {
+    color: #ffe59c;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.version {
+    color: #9daacf;
+    font-size: 11px;
+}
+
+/* =========================================
+   3. 게임 화면
+========================================= */
+
+#gameFrame {
+    overflow: hidden;
+    border: 3px solid #6471a8;
+    border-radius: 13px;
+    background: #283c60;
+    box-shadow: 0 10px 30px #0008;
+}
+
+#scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+/* =========================================
+   4. 상태창
+========================================= */
+
+#hud {
+    margin-top: 12px;
+    padding: 14px;
+    background: #202747;
+    border: 1px solid #6370a5;
+    border-radius: 11px;
+}
+
+.status {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.hp-row {
+    display: grid;
+    grid-template-columns: 65px 1fr 35px;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+    font-size: 11px;
+}
+
+.bar {
+    height: 12px;
+    background: #090d20;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.fill {
+    width: 100%;
+    height: 100%;
+    transition: width 0.15s ease;
+}
+
+#playerBar {
+    background: linear-gradient(90deg, #36ca91, #a5f5c2);
+}
+
+#bossBar {
+    background: linear-gradient(90deg, #e74d7d, #ffb77f);
+}
+
+#beatInfo {
+    padding: 9px 3px;
+    color: #ffe59c;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+#feedback {
+    min-height: 23px;
+    color: #c7d4ff;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* =========================================
+   5. 모바일 터치 버튼
+========================================= */
+
+#controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.action {
+    min-height: 94px;
+    border: 2px solid #ffffff66;
+    border-radius: 13px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    touch-action: none;
+}
+
+.action span {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+#attack {
+    background: linear-gradient(145deg, #416ac3, #27376e);
+}
+
+#defend {
+    background: linear-gradient(145deg, #269978, #165e50);
+}
+
+#dodge {
+    background: linear-gradient(145deg, #9962d1, #54368d);
+}
+
+.action:active {
+    transform: scale(0.95);
+    filter: brightness(1.3);
+}
+
+/* =========================================
+   6. 스토리 및 메뉴
+========================================= */
+
+.panel {
+    margin-top: 14px;
+    padding: 22px;
+    background: #202747;
+    border: 1px solid #6370a5;
+    border-radius: 13px;
+    box-shadow: 0 7px 20px #0005;
+}
+
+.panel h1,
+.panel h2 {
+    color: #ffe59c;
+    text-align: center;
+}
+
+.panel h1 {
+    font-size: clamp(27px, 7vw, 43px);
+    letter-spacing: 2px;
+}
+
+.panel p {
+    color: #dce3fa;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.subtitle {
+    color: #aab8e2 !important;
+    font-size: 11px !important;
+    letter-spacing: 3px;
+    text-align: center;
+}
+
+.menu-button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+    color: white;
+    background: #586cc0;
+    border: 1px solid #a5b6ff;
+    border-radius: 9px;
+    font-weight: bold;
+}
+
+.secondary {
+    background: #34415f;
+    border-color: #7786ad;
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.choice {
+    min-height: 82px;
+    padding: 12px 7px;
+    color: white;
+    background: #35466f;
+    border: 1px solid #9eafe9;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.choice small {
+    display: block;
+    margin-top: 6px;
+    color: #c4d1f8;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.tip {
+    color: #929fc6 !important;
+    font-size: 11px !important;
+    text-align: center;
+}
+
+footer {
+    padding: 20px 4px;
+    color: #7884a8;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* =========================================
+   7. 모바일 반응형
+========================================= */
+
+@media (max-width: 500px) {
+
+    body {
+        padding: 7px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .action {
+        min-height: 85px;
+        font-size: 13px;
+    }
+
+    .action span {
+        font-size: 23px;
+    }
+
+    .hp-row {
+        grid-template-columns: 55px 1fr 30px;
+        gap: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<header>
+    <div class="logo">CHRONOARIA</div>
+    <div class="version">FINAL PROTOTYPE V1.0</div>
+</header>
+
+<!-- 게임 그래픽 화면 -->
+
+<div id="gameFrame">
+    <canvas id="scene"
+            width="640"
+            height="360">
+    </canvas>
+</div>
+
+<!-- 전투 상태 표시 -->
+
+<section id="hud" hidden>
+
+    <div class="status">
+        <span>STAGE 01 : MELODIA VILLAGE</span>
+        <span id="combo">COMBO 0</span>
+    </div>
+
+    <div class="hp-row">
+        <span>LUEN</span>
+        <div class="bar">
+            <div class="fill" id="playerBar"></div>
+        </div>
+        <span id="playerText">100</span>
+    </div>
+
+    <div class="hp-row">
+        <span>SPIRIT</span>
+        <div class="bar">
+            <div class="fill" id="bossBar"></div>
+        </div>
+        <span id="bossText">100</span>
+    </div>
+
+    <div id="beatInfo">
+        전투를 준비하고 있습니다.
+    </div>
+
+    <div id="feedback">
+        음악의 박자에 집중하세요!
+    </div>
+
+</section>
+
+<!-- 터치 조작 -->
+
+<section id="controls" hidden>
+
+    <button class="action" id="attack">
+        <span>⚔</span>
+        ATTACK
+    </button>
+
+    <button class="action" id="defend">
+        <span>◇</span>
+        DEFEND
+    </button>
+
+    <button class="action" id="dodge">
+        <span>✦</span>
+        DODGE
+    </button>
+
+</section>
+
+<!-- 메뉴, 스토리, 결과 -->
+
+<section class="panel" id="panel"></section>
+
+<footer>
+    CHRONOARIA : THE MELODY OF LIGHT<br>
+    STORY RHYTHM ACTION RPG
+</footer>
+
+</div>
+
+<script>
+
+// ==========================================
+// 1. 기본 설정 및 게임 데이터
+// ==========================================
+
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+
+const $ = (id) => document.getElementById(id);
+
+const BPM = 120;
+const BEAT = 60 / BPM;
+const HIT_WINDOW = 0.22;
+
+let audioContext = null;
+
+const game = {
+
+    screen: "title",
+    battle: false,
+
+    // 캐릭터 체력
+    playerHP: 100,
+    bossHP: 100,
+
+    // 전투 기록
+    combo: 0,
+    bestCombo: 0,
+    perfect: 0,
+    score: 0,
+
+    // 스토리 선택
+    compassion: 0,
+    power: 0,
+
+    // 리듬 시스템
+    audioStart: 0,
+    nextBeat: 0,
+    nextSound: 0,
+
+    // 입력 기록
+    pending: new Map(),
+
+    // 그래픽 효과
+    lastAction: "",
+    actionUntil: 0
+};
+
+
+// ==========================================
+// 2. 공통 화면 관리
+// ==========================================
+
+function showPanel(content) {
+
+    $("panel").innerHTML = content;
+    $("panel").hidden = false;
+
+}
+
+function hidePanel() {
+
+    $("panel").hidden = true;
+
+}
+
+function setFeedback(message) {
+
+    $("feedback").textContent = message;
+
+}
+
+
+// ==========================================
+// 3. 메인 메뉴
+// ==========================================
+
+function showTitle() {
+
+    game.screen = "title";
+    game.battle = false;
+
+    $("hud").hidden = true;
+    $("controls").hidden = true;
+
+    let record = 0;
+
+    try {
+        record = Number(
+            localStorage.getItem("chronoariaBest") || 0
+        );
+    } catch (error) {
+        console.warn("기록 확인 실패:", error);
+    }
+
+    showPanel(`
+
+        <h1>CHRONOARIA</h1>
+
+        <p class="subtitle">
+            THE MELODY OF LIGHT
+        </p>
+
+        <p>
+            음악이 세상의 시간을 움직이는 판타지 세계.
+            무너진 선율을 되찾기 위한 루엔의 모험이 시작됩니다.
+        </p>
+
+        <p class="tip">
+            YOUR BEST COMBO : ${record}
+        </p>
+
+        <button class="menu-button"
+                data-action="new">
+            NEW GAME
+        </button>
+
+        <p class="tip">
+            MOBILE RHYTHM ACTION RPG
+        </p>
+
+    `);
+
+}
+
+
+// ==========================================
+// 4. 새 게임과 스토리
+// ==========================================
+
+function newGame() {
+
+    game.screen = "story";
+
+    game.playerHP = 100;
+    game.bossHP = 100;
+
+    game.combo = 0;
+    game.bestCombo = 0;
+    game.perfect = 0;
+    game.score = 0;
+
+    game.compassion = 0;
+    game.power = 0;
+
+    game.pending.clear();
+
+    $("hud").hidden = true;
+    $("controls").hidden = true;
+
+    showPanel(`
+
+        <h2>PROLOGUE</h2>
+
+        <p>
+            오래전, 세계는 거대한 악보
+            '크로노 아리아'에 의해 유지되고 있었습니다.
+        </p>
+
+        <p>
+            그러나 악보가 깨지면서 세계의 선율이
+            불안정해지기 시작했습니다.
+        </p>
+
+        <p>
+            마지막 선율의 힘을 가진 루엔.
+            그의 앞에 작은 요정 피아가 나타납니다.
+        </p>
+
+        <p>
+            피아 : "이 힘을 어떻게 사용할 생각이야?"
+        </p>
+
+        <div class="choice-grid">
+
+            <button class="choice"
+                    data-action="intro-kind">
+                피아를 믿는다
+                <small>함께하는 길</small>
+            </button>
+
+            <button class="choice"
+                    data-action="intro-power">
+                힘을 흡수한다
+                <small>강해지는 길</small>
+            </button>
+
+        </div>
+
+    `);
+
+}
+
+
+function showStage() {
+
+    game.screen = "stage";
+
+    showPanel(`
+
+        <h2>STAGE 01</h2>
+
+        <p class="subtitle">
+            MELODIA VILLAGE
+        </p>
+
+        <p>
+            첫 번째 선율의 조각이 숲의 정령에게
+            빼앗겼습니다.
+        </p>
+
+        <p>
+            정령은 선율을 잃고 폭주하기 시작합니다.
+            루엔은 마을을 구하기 위해 전투를 시작합니다.
+        </p>
+
+        <p>
+            <b>전투 방법</b><br>
+            ATTACK : 적에게 피해를 줍니다.<br>
+            DEFEND : 적의 공격을 막습니다.<br>
+            DODGE : 적의 공격을 피하고 반격합니다.
+        </p>
+
+        <button class="menu-button"
+                data-action="battle">
+            전투 시작
+        </button>
+
+    `);
+
+}
+
+
+// ==========================================
+// 5. 오디오 시스템
+// ==========================================
+
+function gameClock() {
+
+    if (
+        audioContext &&
+        audioContext.state === "running"
+    ) {
+        return audioContext.currentTime;
+    }
+
+    return performance.now() / 1000;
+
+}
+
+
+async function initializeAudio() {
+
+    const AudioClass =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+    if (!AudioClass) {
+        return;
+    }
+
+    if (!audioContext) {
+        audioContext = new AudioClass();
+    }
+
+    if (audioContext.state === "suspended") {
+        await audioContext.resume();
+    }
+
+}
+
+
+function playTone(
+    frequency,
+    duration,
+    volume = 0.06,
+    type = "triangle"
+) {
+
+    if (
+        !audioContext ||
+        audioContext.state !== "running"
+    ) {
+        return;
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    const now = audioContext.currentTime;
+
+    oscillator.type = type;
+
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        now
+    );
+
+    gain.gain.setValueAtTime(
+        0.001,
+        now
+    );
+
+    gain.gain.linearRampToValueAtTime(
+        volume,
+        now + 0.02
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start(now);
+    oscillator.stop(now + duration);
+
+}
+
+
+function playBeat(index) {
+
+    if (index % 4 === 0) {
+
+        playTone(110, 0.2, 0.08, "triangle");
+
+    } else {
+
+        const notes = [330, 392, 440, 523];
+
+        playTone(
+            notes[index % 4],
+            0.13,
+            0.04,
+            "sine"
+        );
+
+    }
+
+}
+
+
+function playActionSound(action) {
+
+    const sounds = {
+        attack: 620,
+        defend: 260,
+        dodge: 820
+    };
+
+    playTone(
+        sounds[action],
+        0.12,
+        0.07
+    );
+
+}
+
+
+// ==========================================
+// 6. 전투 시작
+// ==========================================
+
+async function startBattle() {
+
+    try {
+
+        await initializeAudio();
+
+    } catch (error) {
+
+        console.warn("오디오 초기화 실패:", error);
+
+    }
+
+    game.screen = "battle";
+    game.battle = true;
+
+    game.playerHP = 100;
+    game.bossHP = 100;
+
+    game.combo = 0;
+    game.bestCombo = 0;
+    game.perfect = 0;
+    game.score = 0;
+
+    game.pending.clear();
+
+    game.nextBeat = 0;
+    game.nextSound = 0;
+
+    // 음악 시작 시간
+    game.audioStart = gameClock() + 0.8;
+
+    $("hud").hidden = false;
+    $("controls").hidden = false;
+
+    hidePanel();
+
+    updateHUD();
+
+    setFeedback("전투 시작! 박자에 맞춰 입력하세요.");
+
+}
+
+
+// ==========================================
+// 7. 보스 공격 패턴
+// ==========================================
+
+function isBossAttack(index) {
+
+    // 1페이즈
+    if (game.bossHP > 50) {
+
+        return index % 4 === 2;
+
+    }
+
+    // 2페이즈: 공격 빈도 증가
+    return (
+        index % 4 === 1 ||
+        index % 4 === 3
+    );
+
+}
+
+
+// ==========================================
+// 8. 리듬 입력 시스템
+// ==========================================
+
+function pressAction(action) {
+
+    if (!game.battle) return;
+
+    const now = gameClock();
+
+    const relative =
+        (now - game.audioStart) / BEAT;
+
+    const index = Math.round(relative);
+
+    const targetTime =
+        game.audioStart + index * BEAT;
+
+    const difference = now - targetTime;
+
+    if (relative < -0.2) {
+
+        setFeedback("음악 시작을 기다리세요!");
+        return;
+
+    }
+
+    if (index < game.nextBeat || index < 0) {
+
+        setFeedback("다음 박자를 기다리세요!");
+        return;
+
+    }
+
+    if (Math.abs(difference) > HIT_WINDOW) {
+
+        setFeedback("박자가 맞지 않습니다!");
+        return;
+
+    }
+
+    if (game.pending.has(index)) {
+
+        setFeedback("한 박자에 한 번만 입력할 수 있습니다.");
+        return;
+
+    }
+
+    game.pending.set(index, {
+        action: action,
+        difference: difference
+    });
+
+    game.lastAction = action;
+    game.actionUntil = performance.now() + 250;
+
+    playActionSound(action);
+
+}
+
+
+// ==========================================
+// 9. 리듬 판정
+// ==========================================
+
+function judge(difference) {
+
+    const ms = Math.abs(difference) * 1000;
+
+    if (ms <= 70) return "PERFECT";
+    if (ms <= 140) return "GREAT";
+    if (ms <= 220) return "GOOD";
+
+    return "MISS";
+
+}
+
+
+// ==========================================
+// 10. 전투 판정 및 데미지 계산
+// ==========================================
+
+function resolveBeat(index) {
+
+    const input = game.pending.get(index);
+
+    game.pending.delete(index);
+
+    const incoming = isBossAttack(index);
+
+    const judgement = input
+        ? judge(input.difference)
+        : "MISS";
+
+    let damage = 0;
+    let received = 0;
+    let message = "";
+
+    // MISS
+    if (judgement === "MISS") {
+
+        game.combo = 0;
+
+        if (incoming) {
+
+            received = 14;
+            message = "적의 공격을 받았습니다!";
+
+        } else {
+
+            message = "입력 실패! 콤보가 초기화됩니다.";
+
+        }
+
+    }
+
+    // 정상 입력
+    else {
+
+        game.combo++;
+
+        game.bestCombo = Math.max(
+            game.bestCombo,
+            game.combo
+        );
+
+        if (judgement === "PERFECT") {
+
+            game.perfect++;
+            game.score += 100;
+
+        } else if (judgement === "GREAT") {
+
+            game.score += 70;
+
+        } else {
+
+            game.score += 40;
+
+        }
+
+        const action = input.action;
+
+        const attackPower =
+            judgement === "PERFECT" ? 15 :
+            judgement === "GREAT" ? 11 : 8;
+
+        // 보스 공격 박자
+        if (incoming) {
+
+            if (action === "defend") {
+
+                received =
+                    judgement === "PERFECT" ? 0 :
+                    judgement === "GREAT" ? 3 : 7;
+
+                message =
+                    received === 0
+                    ? "PERFECT GUARD!"
+                    : "방어 성공!";
+
+            }
+
+            else if (action === "dodge") {
+
+                received = 0;
+
+                damage =
+                    judgement === "PERFECT" ? 14 :
+                    judgement === "GREAT" ? 11 : 8;
+
+                message = "회피 성공! 반격!";
+
+            }
+
+            else {
+
+                damage = 5;
+                received = 15;
+
+                message = "공격했지만 반격을 받았습니다!";
+
+            }
+
+        }
+
+        // 일반 공격 박자
+        else {
+
+            if (action === "attack") {
+
+                damage = attackPower;
+                message = "공격 성공!";
+
+            }
+
+            else if (action === "defend") {
+
+                message = "방어 자세를 유지합니다.";
+
+            }
+
+            else {
+
+                message = "회피 성공!";
+
+            }
+
+        }
+
+    }
+
+    game.bossHP = Math.max(
+        0,
+        game.bossHP - damage
+    );
+
+    game.playerHP = Math.max(
+        0,
+        game.playerHP - received
+    );
+
+    setFeedback(
+        judgement + " | " + message
+    );
+
+    if (damage > 0) {
+        playTone(180, 0.15, 0.1, "square");
+    }
+
+    updateHUD();
+
+    // 전투 종료 확인
+    if (game.bossHP <= 0) {
+
+        finishBattle(true);
+        return;
+
+    }
+
+    if (game.playerHP <= 0) {
+
+        finishBattle(false);
+        return;
+
+    }
+
+}
+
+
+// ==========================================
+// 11. 전투 업데이트
+// ==========================================
+
+function updateBattle() {
+
+    if (!game.battle) return;
+
+    const now = gameClock();
+
+    // 음악의 박자음
+    while (
+        game.battle &&
+        now >= game.audioStart +
+               game.nextSound * BEAT
+    ) {
+
+        playBeat(game.nextSound);
+        game.nextSound++;
+
+    }
+
+    // 박자 판정
+    while (
+        game.battle &&
+        now >= game.audioStart +
+               game.nextBeat * BEAT +
+               HIT_WINDOW
+    ) {
+
+        const index = game.nextBeat;
+
+        resolveBeat(index);
+
+        game.nextBeat++;
+
+    }
+
+    if (!game.battle) return;
+
+    // 다음 공격 정보
+    const attack = isBossAttack(game.nextBeat);
+
+    $("beatInfo").textContent = attack
+        ? "⚠ 보스 공격! 방어 또는 회피!"
+        : "♪ 공격 기회! 박자에 맞춰 공격!";
+
+}
+
+
+// ==========================================
+// 12. HUD 업데이트
+// ==========================================
+
+function updateHUD() {
+
+    $("playerBar").style.width =
+        game.playerHP + "%";
+
+    $("bossBar").style.width =
+        game.bossHP + "%";
+
+    $("playerText").textContent =
+        game.playerHP;
+
+    $("bossText").textContent =
+        game.bossHP;
+
+    $("combo").textContent =
+        "COMBO " + game.combo;
+
+}
+
+
+// ==========================================
+// 13. 전투 결과
+// ==========================================
+
+function finishBattle(won) {
+
+    game.battle = false;
+    game.screen = "result";
+
+    $("controls").hidden = true;
+
+    if (!won) {
+
+        showPanel(`
+
+            <h2>GAME OVER</h2>
+
+            <p>
+                루엔은 숲의 정령을 진정시키지 못했습니다.
+            </p>
+
+            <p>
+                최고 콤보: ${game.bestCombo}<br>
+                PERFECT: ${game.perfect}<br>
+                점수: ${game.score}
+            </p>
+
+            <button class="menu-button"
+                    data-action="retry">
+                다시 도전하기
+            </button>
+
+            <button class="menu-button secondary"
+                    data-action="title">
+                메인 메뉴
+            </button>
+
+        `);
+
+        return;
+
+    }
+
+    // 최고 콤보 저장
+    try {
+
+        const oldBest = Number(
+            localStorage.getItem("chronoariaBest") || 0
+        );
+
+        if (game.bestCombo > oldBest) {
+
+            localStorage.setItem(
+                "chronoariaBest",
+                String(game.bestCombo)
+            );
+
+        }
+
+    } catch (error) {
+
+        console.warn("기록 저장 실패:", error);
+
+    }
+
+    showPanel(`
+
+        <h2>VICTORY!</h2>
+
+        <p class="subtitle">
+            FOREST SPIRIT DEFEATED
+        </p>
+
+        <p>
+            숲의 정령이 다시 눈을 뜹니다.
+            불안정했던 선율이 서서히 회복되기 시작합니다.
+        </p>
+
+        <p>
+            최고 콤보: ${game.bestCombo}<br>
+            PERFECT: ${game.perfect}<br>
+            최종 점수: ${game.score}
+        </p>
+
+        <p>
+            정령의 손에는 작은 크리스털이 남아 있습니다.
+            루엔은 마지막 선택을 해야 합니다.
+        </p>
+
+        <div class="choice-grid">
+
+            <button class="choice"
+                    data-action="save">
+                정령을 구한다
+                <small>생명의 선율을 나눈다</small>
+            </button>
+
+            <button class="choice"
+                    data-action="keep">
+                크리스털을 보존한다
+                <small>자신의 힘을 지킨다</small>
+            </button>
+
+        </div>
+
+    `);
+
+}
+
+
+// ==========================================
+// 14. 멀티 엔딩
+// ==========================================
+
+function showEnding() {
+
+    game.screen = "ending";
+
+    let title = "";
+    let description = "";
+
+    if (game.compassion >= 2) {
+
+        title = "TRUE ENDING";
+
+        description = `
+            루엔은 자신의 선율을 나누어 세계의 생명력을
+            회복시켰습니다. 서로 다른 존재들의 노래가 하나로
+            이어지고, 멜로디아 마을에는 다시 아름다운 음악이
+            울려 퍼집니다.
+        `;
+
+    }
+
+    else if (game.power >= 2) {
+
+        title = "NEW WORLD ENDING";
+
+        description = `
+            루엔은 자신의 힘으로 크리스털을 흡수합니다.
+            오래된 악보는 사라지고 새로운 선율이 세상을 채웁니다.
+        `;
+
+    }
+
+    else if (game.perfect >= 12) {
+
+        title = "SECRET ENDING";
+
+        description = `
+            루엔은 모든 선율을 완벽하게 연주했습니다.
+            크리스털에 숨겨진 아리아의 진실이 밝혀집니다.
+            아리아는 세계를 파괴한 존재가 아니라,
+            세계를 지키기 위해 기억을 봉인한 존재였습니다.
+        `;
+
+    }
+
+    else {
+
+        title = "LOST ENDING";
+
+        description = `
+            루엔은 결정을 내렸지만 모든 선율을 되찾지는 못했습니다.
+            세계는 평화를 찾았지만 하늘에는 여전히
+            깨진 악보의 흔적이 남아 있습니다.
+        `;
+
+    }
+
+    showPanel(`
+
+        <h2>${title}</h2>
+
+        <p class="subtitle">
+            THE END
+        </p>
+
+        <p>${description}</p>
+
+        <p>
+            최고 콤보: ${game.bestCombo}<br>
+            PERFECT: ${game.perfect}<br>
+            최종 점수: ${game.score}
+        </p>
+
+        <button class="menu-button"
+                data-action="new">
+            다시 플레이
+        </button>
+
+        <button class="menu-button secondary"
+                data-action="title">
+            메인 메뉴
+        </button>
+
+    `);
+
+}
+
+
+// ==========================================
+// 15. 스토리 선택 이벤트
+// ==========================================
+
+$("panel").addEventListener("click", async (event) => {
+
+    const button = event.target.closest("[data-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.action;
+
+    switch (action) {
+
+        case "new":
+
+            newGame();
+            break;
+
+        case "title":
+
+            showTitle();
+            break;
+
+        case "intro-kind":
+
+            game.compassion++;
+            showStage();
+            break;
+
+        case "intro-power":
+
+            game.power++;
+            showStage();
+            break;
+
+        case "battle":
+
+            await startBattle();
+            break;
+
+        case "retry":
+
+            await startBattle();
+            break;
+
+        case "save":
+
+            game.compassion++;
+            showEnding();
+            break;
+
+        case "keep":
+
+            game.power++;
+            showEnding();
+            break;
+
+    }
+
+});
+
+
+// ==========================================
+// 16. 모바일 버튼 연결
+// ==========================================
+
+function connectButton(id, action) {
+
+    $(id).addEventListener("pointerdown", (event) => {
+
+        event.preventDefault();
+
+        pressAction(action);
+
+    });
+
+}
+
+connectButton("attack", "attack");
+connectButton("defend", "defend");
+connectButton("dodge", "dodge");
+
+
+// ==========================================
+// 17. PC 테스트용 키보드 조작
+// ==========================================
+
+document.addEventListener("keydown", (event) => {
+
+    if (event.repeat) return;
+
+    const keys = {
+        a: "attack",
+        s: "defend",
+        d: "dodge"
+    };
+
+    const action = keys[event.key.toLowerCase()];
+
+    if (action) {
+        pressAction(action);
+    }
+
+});
+
+
+// ==========================================
+// 18. 픽셀 그래픽 시스템
+// ==========================================
+
+function block(x, y, w, h, color) {
+
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+
+}
+
+
+function drawBackground() {
+
+    // 하늘
+    block(0, 0, 640, 360, "#83c9ec");
+
+    // 구름
+    block(50, 55, 90, 15, "#effaff");
+    block(75, 38, 45, 22, "#ffffff");
+
+    block(250, 85, 90, 15, "#effaff");
+    block(275, 65, 45, 22, "#ffffff");
+
+    // 태양
+    block(520, 35, 45, 45, "#ffedaa");
+    block(530, 25, 25, 10, "#ffedaa");
+    block(530, 80, 25, 10, "#ffedaa");
+
+    // 산
+    block(0, 220, 160, 60, "#719bb9");
+    block(55, 185, 70, 35, "#719bb9");
+
+    block(385, 205, 255, 75, "#6d9baa");
+    block(450, 170, 110, 35, "#6d9baa");
+
+    // 건물
+    block(20, 190, 65, 90, "#bd8cad");
+    block(12, 175, 81, 20, "#704e85");
+    block(45, 230, 16, 50, "#59446c");
+
+    block(540, 190, 65, 90, "#d4b07d");
+    block(532, 175, 81, 20, "#8a657f");
+    block(564, 230, 16, 50, "#635074");
+
+    // 풀밭
+    block(0, 280, 640, 80, "#54835d");
+    block(0, 280, 640, 9, "#9ad58a");
+
+    // 꽃
+    for (let x = 15; x < 640; x += 38) {
+
+        block(
+            x,
+            315 + (x % 3) * 5,
+            6,
+            8,
+            "#ffe89a"
+        );
+
+        block(
+            x + 6,
+            320 + (x % 3) * 5,
+            5,
+            5,
+            "#ffa7bc"
+        );
+
+    }
+
+    // 스테이지 이름
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px monospace";
+    ctx.fillText("MELODIA VILLAGE", 235, 28);
+
+}
+
+
+// ==========================================
+// 19. 주인공 캐릭터
+// ==========================================
+
+function drawPlayer() {
+
+    const bob = game.battle
+        ? Math.sin(performance.now() / 150) * 3
+        : 0;
+
+    const x = 150;
+    const y = 220 + bob;
+
+    // 망토
+    block(x - 8, y + 20, 42, 42, "#4262a9");
+
+    // 몸
+    block(x + 1, y + 15, 27, 34, "#e9ecf5");
+    block(x + 5, y + 25, 19, 14, "#75a7da");
+
+    // 얼굴
+    block(x + 2, y - 8, 29, 26, "#f1cba6");
+
+    // 머리
+    block(x - 2, y - 13, 36, 11, "#eef0f7");
+    block(x - 5, y - 4, 9, 20, "#eef0f7");
+
+    // 눈
+    block(x + 23, y + 2, 4, 4, "#30365d");
+
+    // 다리
+    block(x + 3, y + 48, 9, 13, "#3a466f");
+    block(x + 18, y + 48, 9, 13, "#3a466f");
+
+    // 검 이펙트
+    block(x + 34, y + 10, 5, 36, "#d9edff");
+    block(x + 31, y + 29, 12, 5, "#f9dc85");
+
+    if (performance.now() < game.actionUntil) {
+
+        const colors = {
+            attack: "#fff1a0",
+            defend: "#71f4c7",
+            dodge: "#d6a7ff"
+        };
+
+        ctx.fillStyle =
+            colors[game.lastAction] || "#ffffff";
+
+        for (let i = 0; i < 9; i++) {
+
+            ctx.fillRect(
+                x + 35 + i * 5,
+                y - 15 + (i % 3) * 8,
+                4,
+                4
+            );
+
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// 20. 보스 캐릭터 및 2페이즈
+// ==========================================
+
+function drawBoss() {
+
+    const bob =
+        Math.sin(performance.now() / 230) * 4;
+
+    const x = 435;
+    const y = 205 + bob;
+
+    const phaseTwo = game.bossHP <= 50;
+
+    const leaf = phaseTwo
+        ? "#ae507b"
+        : "#248866";
+
+    const eye = phaseTwo
+        ? "#ffcfeb"
+        : "#c9ffb6";
+
+    // 그림자
+    block(x - 10, 295, 100, 10, "#355b4c");
+
+    // 몸
+    block(x + 17, y + 35, 55, 75, "#80634d");
+
+    block(x + 6, y + 55, 18, 32, "#80634d");
+    block(x + 65, y + 55, 18, 32, "#80634d");
+
+    // 나뭇가지
+    block(x + 4, y - 3, 8, 55, "#80634d");
+    block(x + 76, y - 3, 8, 55, "#80634d");
+
+    // 잎
+    block(x - 3, y - 25, 35, 35, leaf);
+    block(x + 20, y - 42, 39, 39, leaf);
+    block(x + 54, y - 26, 35, 35, leaf);
+    block(x + 12, y - 7, 65, 38, leaf);
+
+    // 눈
+    block(x + 34, y + 14, 7, 7, eye);
+    block(x + 54, y + 14, 7, 7, eye);
+
+    // 크리스털
+    block(x + 43, y + 40, 12, 17, "#a9eaff");
+    block(x + 46, y + 36, 6, 5, "#ffffff");
+
+}
+
+
+// ==========================================
+// 21. 전체 게임 화면 렌더링
+// ==========================================
+
+function drawScene() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.imageSmoothingEnabled = false;
+
+    drawBackground();
+    drawPlayer();
+    drawBoss();
+
+    if (game.battle) {
+
+        ctx.font = "bold 13px monospace";
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillText(
+            "LUEN",
+            150,
+            335
+        );
+
+        ctx.fillText(
+            game.bossHP <= 50
+                ? "SPIRIT PHASE 2"
+                : "FOREST SPIRIT",
+            420,
+            335
+        );
+
+        if (game.bossHP <= 50) {
+            block(0, 0, 640, 4, "#ff91bd");
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// 22. 메인 게임 루프
+// ==========================================
+
+function gameLoop() {
+
+    updateBattle();
+
+    drawScene();
+
+    requestAnimationFrame(gameLoop);
+
+}
+
+
+// ==========================================
+// 23. 최초 실행
+// ==========================================
+
+showTitle();
+updateHUD();
+gameLoop();
+
+</script>
+
+</body>
+</html>
